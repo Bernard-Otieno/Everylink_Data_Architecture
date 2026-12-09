@@ -1,0 +1,1963 @@
+{
+ "version": 9,
+ "title": "Everylink data architecture",
+ "tables": [
+  {
+   "id": "farmers",
+   "name": "farmers",
+   "group": "list",
+   "desc": "Everyone who orders goods",
+   "cols": [
+    {
+     "name": "farmer_id",
+     "type": "TEXT",
+     "key": "PK",
+     "meaning": "e.g. FRM-001"
+    },
+    {
+     "name": "name",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "farmer's name"
+    },
+    {
+     "name": "phone",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "as given; may be wrong or shared"
+    },
+    {
+     "name": "county",
+     "type": "TEXT",
+     "key": "future",
+     "meaning": "future: county or area"
+    },
+    {
+     "name": "language",
+     "type": "TEXT",
+     "key": "future",
+     "meaning": "future: English or Kiswahili, for messages"
+    },
+    {
+     "name": "is_voided",
+     "type": "BOOLEAN",
+     "key": "",
+     "meaning": "yes = entered by mistake; hidden, not deleted"
+    }
+   ]
+  },
+  {
+   "id": "riders",
+   "name": "riders",
+   "group": "list",
+   "desc": "Drivers who take orders and deliver",
+   "cols": [
+    {
+     "name": "rider_id",
+     "type": "TEXT",
+     "key": "PK",
+     "meaning": "e.g. RDR-01"
+    },
+    {
+     "name": "name",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "rider's name"
+    },
+    {
+     "name": "phone",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "rider's number"
+    },
+    {
+     "name": "route",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "optional; milk route, can stay blank"
+    },
+    {
+     "name": "is_voided",
+     "type": "BOOLEAN",
+     "key": "",
+     "meaning": "yes = entered by mistake; hidden, not deleted"
+    }
+   ]
+  },
+  {
+   "id": "goods",
+   "name": "goods",
+   "group": "list",
+   "desc": "What we sell (prices in good_prices, expiry in stock_log)",
+   "cols": [
+    {
+     "name": "good_id",
+     "type": "TEXT",
+     "key": "PK",
+     "meaning": "e.g. GD-06"
+    },
+    {
+     "name": "name",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "e.g. Sugar"
+    },
+    {
+     "name": "size",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "e.g. 1 kg"
+    },
+    {
+     "name": "barcode",
+     "type": "TEXT",
+     "key": "future",
+     "meaning": "future: for scanning at lockers or shops"
+    },
+    {
+     "name": "is_voided",
+     "type": "BOOLEAN",
+     "key": "",
+     "meaning": "yes = entered by mistake; hidden, not deleted"
+    }
+   ]
+  },
+  {
+   "id": "good_prices",
+   "name": "good_prices",
+   "group": "list",
+   "desc": "Every price a good has had, with the date it starts",
+   "cols": [
+    {
+     "name": "price_id",
+     "type": "TEXT",
+     "key": "PK",
+     "meaning": "e.g. PRC-012"
+    },
+    {
+     "name": "good_id",
+     "type": "TEXT",
+     "key": "FK",
+     "meaning": "which good"
+    },
+    {
+     "name": "sell_price",
+     "type": "NUMERIC",
+     "key": "",
+     "meaning": "farmer pays per pack (KES)"
+    },
+    {
+     "name": "buy_price",
+     "type": "NUMERIC",
+     "key": "",
+     "meaning": "we pay per pack (KES)"
+    },
+    {
+     "name": "currency",
+     "type": "TEXT",
+     "key": "future",
+     "meaning": "future: currency code; KES for now"
+    },
+    {
+     "name": "effective_from",
+     "type": "DATE",
+     "key": "",
+     "meaning": "date this price starts; old rows never change"
+    },
+    {
+     "name": "reason",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "why the price changed"
+    }
+   ]
+  },
+  {
+   "id": "categories",
+   "name": "categories",
+   "group": "list",
+   "desc": "What money comes in or goes out for, with its budget rule",
+   "cols": [
+    {
+     "name": "category_id",
+     "type": "TEXT",
+     "key": "PK",
+     "meaning": "e.g. CAT-05"
+    },
+    {
+     "name": "name",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "e.g. Airtime, Farmer payment"
+    },
+    {
+     "name": "flow",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "in = money in, out = spending"
+    },
+    {
+     "name": "plan_method",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "average = worked out; fixed = typed; none = not budgeted"
+    },
+    {
+     "name": "weekly_amount",
+     "type": "NUMERIC",
+     "key": "",
+     "meaning": "only when fixed, e.g. 500; else empty"
+    },
+    {
+     "name": "currency",
+     "type": "TEXT",
+     "key": "future",
+     "meaning": "future: currency code; KES for now"
+    },
+    {
+     "name": "repeat_weeks",
+     "type": "INT",
+     "key": "",
+     "meaning": "1 = every week, 3 = every 3rd; empty if none"
+    },
+    {
+     "name": "start_week",
+     "type": "INT",
+     "key": "",
+     "meaning": "first budget week it appears"
+    }
+   ]
+  },
+  {
+   "id": "budget_settings",
+   "name": "budget_settings",
+   "group": "list",
+   "desc": "Rules for the whole budget (one row)",
+   "cols": [
+    {
+     "name": "id",
+     "type": "INT",
+     "key": "PK",
+     "meaning": "always 1 (only one row)"
+    },
+    {
+     "name": "start_date",
+     "type": "DATE",
+     "key": "",
+     "meaning": "Monday of budget week 1"
+    },
+    {
+     "name": "total_weeks",
+     "type": "INT",
+     "key": "",
+     "meaning": "weeks in the plan, e.g. 15"
+    },
+    {
+     "name": "avg_from",
+     "type": "DATE",
+     "key": "",
+     "meaning": "first day used for averages"
+    },
+    {
+     "name": "avg_to",
+     "type": "DATE",
+     "key": "",
+     "meaning": "last day used for averages"
+    }
+   ]
+  },
+  {
+   "id": "orders",
+   "name": "orders",
+   "group": "record",
+   "desc": "One row per order; entered by operations or admin; needs at least one payment",
+   "cols": [
+    {
+     "name": "order_id",
+     "type": "TEXT",
+     "key": "PK",
+     "meaning": "e.g. ORD-029"
+    },
+    {
+     "name": "order_date",
+     "type": "DATE",
+     "key": "",
+     "meaning": "day the farmer ordered"
+    },
+    {
+     "name": "farmer_id",
+     "type": "TEXT",
+     "key": "FK",
+     "meaning": "who ordered"
+    },
+    {
+     "name": "rider_id",
+     "type": "TEXT",
+     "key": "FK",
+     "meaning": "rider the order is for (route)"
+    },
+    {
+     "name": "phone_on_order",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "number on the card, for checking"
+    },
+    {
+     "name": "source",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "card photo or phone call"
+    },
+    {
+     "name": "status",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "open or cancelled (delivery is in deliveries)"
+    },
+    {
+     "name": "order_value",
+     "type": "NUMERIC",
+     "key": "",
+     "meaning": "total agreed; saved once, locked"
+    },
+    {
+     "name": "currency",
+     "type": "TEXT",
+     "key": "future",
+     "meaning": "future: currency code; KES for now"
+    },
+    {
+     "name": "entered_by",
+     "type": "TEXT",
+     "key": "FK",
+     "meaning": "operations manager or admin only"
+    },
+    {
+     "name": "entered_at",
+     "type": "TIMESTAMP",
+     "key": "",
+     "meaning": "date and time it was entered"
+    },
+    {
+     "name": "week_start",
+     "type": "DATE",
+     "key": "auto",
+     "meaning": "Monday of that week"
+    },
+    {
+     "name": "is_voided",
+     "type": "BOOLEAN",
+     "key": "",
+     "meaning": "yes = entered by mistake; hidden, not deleted"
+    }
+   ]
+  },
+  {
+   "id": "order_lines",
+   "name": "order_lines",
+   "group": "record",
+   "desc": "One row per good in an order",
+   "cols": [
+    {
+     "name": "order_id",
+     "type": "TEXT",
+     "key": "PK/FK",
+     "meaning": "which order"
+    },
+    {
+     "name": "good_id",
+     "type": "TEXT",
+     "key": "PK/FK",
+     "meaning": "which good"
+    },
+    {
+     "name": "quantity",
+     "type": "INT",
+     "key": "",
+     "meaning": "packs of that good"
+    },
+    {
+     "name": "unit_price",
+     "type": "NUMERIC",
+     "key": "",
+     "meaning": "sell price on the order date (copied, frozen)"
+    },
+    {
+     "name": "unit_cost",
+     "type": "NUMERIC",
+     "key": "",
+     "meaning": "buy price on the order date (copied, frozen)"
+    },
+    {
+     "name": "currency",
+     "type": "TEXT",
+     "key": "future",
+     "meaning": "future: currency code; KES for now"
+    }
+   ]
+  },
+  {
+   "id": "deliveries",
+   "name": "deliveries",
+   "group": "record",
+   "desc": "One row per delivery trip: who delivered, when, outcome",
+   "cols": [
+    {
+     "name": "delivery_id",
+     "type": "TEXT",
+     "key": "PK",
+     "meaning": "e.g. DEL-001"
+    },
+    {
+     "name": "order_id",
+     "type": "TEXT",
+     "key": "FK",
+     "meaning": "which order was delivered"
+    },
+    {
+     "name": "rider_id",
+     "type": "TEXT",
+     "key": "FK",
+     "meaning": "who delivered (may differ from who took it)"
+    },
+    {
+     "name": "delivered_at",
+     "type": "TIMESTAMP",
+     "key": "",
+     "meaning": "date and time handed over"
+    },
+    {
+     "name": "outcome",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "delivered, part-delivered, not delivered or returned"
+    },
+    {
+     "name": "received_by",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "who collected it, e.g. farmer or relative"
+    },
+    {
+     "name": "delivery_point",
+     "type": "TEXT",
+     "key": "future",
+     "meaning": "future: milk point, locker or home"
+    },
+    {
+     "name": "address",
+     "type": "TEXT",
+     "key": "future",
+     "meaning": "future: delivery address"
+    },
+    {
+     "name": "gps_location",
+     "type": "TEXT",
+     "key": "future",
+     "meaning": "future: map pin, \"lat,long\""
+    },
+    {
+     "name": "farmer_feedback",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "anything the farmer said"
+    },
+    {
+     "name": "entered_by",
+     "type": "TEXT",
+     "key": "FK",
+     "meaning": "user who recorded it"
+    },
+    {
+     "name": "week_start",
+     "type": "DATE",
+     "key": "auto",
+     "meaning": "Monday of that week"
+    },
+    {
+     "name": "is_voided",
+     "type": "BOOLEAN",
+     "key": "",
+     "meaning": "yes = entered by mistake; hidden, not deleted"
+    }
+   ]
+  },
+  {
+   "id": "delivery_lines",
+   "name": "delivery_lines",
+   "group": "record",
+   "desc": "What was actually handed over (or brought back) on each delivery",
+   "cols": [
+    {
+     "name": "delivery_id",
+     "type": "TEXT",
+     "key": "PK/FK",
+     "meaning": "which delivery"
+    },
+    {
+     "name": "good_id",
+     "type": "TEXT",
+     "key": "PK/FK",
+     "meaning": "which good"
+    },
+    {
+     "name": "quantity",
+     "type": "INT",
+     "key": "",
+     "meaning": "packs handed over (+) or brought back (−)"
+    }
+   ]
+  },
+  {
+   "id": "stock_log",
+   "name": "stock_log",
+   "group": "record",
+   "desc": "Every change to stock on the shelf: purchases with expiry and who bought",
+   "cols": [
+    {
+     "name": "log_id",
+     "type": "TEXT",
+     "key": "PK",
+     "meaning": "e.g. LOG-040"
+    },
+    {
+     "name": "entry_date",
+     "type": "DATE",
+     "key": "",
+     "meaning": "day stock changed"
+    },
+    {
+     "name": "good_id",
+     "type": "TEXT",
+     "key": "FK",
+     "meaning": "which good"
+    },
+    {
+     "name": "entry_type",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "purchase, count or correction"
+    },
+    {
+     "name": "quantity",
+     "type": "INT",
+     "key": "",
+     "meaning": "packs added (+) or removed (−)"
+    },
+    {
+     "name": "expiry_date",
+     "type": "DATE",
+     "key": "",
+     "meaning": "when this batch expires"
+    },
+    {
+     "name": "bought_by",
+     "type": "TEXT",
+     "key": "FK?",
+     "meaning": "who bought it (operations manager or admin)"
+    },
+    {
+     "name": "money_out_id",
+     "type": "TEXT",
+     "key": "FK?",
+     "meaning": "the payment for this purchase"
+    },
+    {
+     "name": "entered_by",
+     "type": "TEXT",
+     "key": "FK",
+     "meaning": "user who recorded it"
+    },
+    {
+     "name": "is_voided",
+     "type": "BOOLEAN",
+     "key": "",
+     "meaning": "yes = entered by mistake; hidden, not deleted"
+    }
+   ]
+  },
+  {
+   "id": "money_in",
+   "name": "money_in",
+   "group": "money",
+   "desc": "Every payment received",
+   "cols": [
+    {
+     "name": "money_in_id",
+     "type": "TEXT",
+     "key": "PK",
+     "meaning": "e.g. IN-001"
+    },
+    {
+     "name": "paid_at",
+     "type": "TIMESTAMP",
+     "key": "",
+     "meaning": "date and time of the payment"
+    },
+    {
+     "name": "category_id",
+     "type": "TEXT",
+     "key": "FK",
+     "meaning": "e.g. Farmer payment"
+    },
+    {
+     "name": "amount",
+     "type": "NUMERIC",
+     "key": "",
+     "meaning": "KES received"
+    },
+    {
+     "name": "currency",
+     "type": "TEXT",
+     "key": "future",
+     "meaning": "future: currency code; KES for now"
+    },
+    {
+     "name": "mpesa_code",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "M-Pesa code; 10 letters/digits; unique"
+    },
+    {
+     "name": "payment_method",
+     "type": "TEXT",
+     "key": "future",
+     "meaning": "future: M-Pesa now; bank or card later"
+    },
+    {
+     "name": "party_name",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "who paid us (name on M-Pesa)"
+    },
+    {
+     "name": "party_phone",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "their phone number, as shown"
+    },
+    {
+     "name": "notes",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "anything worth knowing"
+    },
+    {
+     "name": "entered_by",
+     "type": "TEXT",
+     "key": "FK",
+     "meaning": "user who recorded it"
+    },
+    {
+     "name": "week_start",
+     "type": "DATE",
+     "key": "auto",
+     "meaning": "Monday of that week"
+    },
+    {
+     "name": "is_voided",
+     "type": "BOOLEAN",
+     "key": "",
+     "meaning": "yes = entered by mistake; hidden, not deleted"
+    }
+   ]
+  },
+  {
+   "id": "money_out",
+   "name": "money_out",
+   "group": "money",
+   "desc": "Every payment we make, incl. incentives (rider_id) and refunds (order_id)",
+   "cols": [
+    {
+     "name": "money_out_id",
+     "type": "TEXT",
+     "key": "PK",
+     "meaning": "e.g. OUT-001"
+    },
+    {
+     "name": "paid_at",
+     "type": "TIMESTAMP",
+     "key": "",
+     "meaning": "date and time of the payment"
+    },
+    {
+     "name": "category_id",
+     "type": "TEXT",
+     "key": "FK",
+     "meaning": "e.g. Stock purchase"
+    },
+    {
+     "name": "amount",
+     "type": "NUMERIC",
+     "key": "",
+     "meaning": "KES paid"
+    },
+    {
+     "name": "currency",
+     "type": "TEXT",
+     "key": "future",
+     "meaning": "future: currency code; KES for now"
+    },
+    {
+     "name": "mpesa_code",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "M-Pesa code; 10 letters/digits; unique"
+    },
+    {
+     "name": "payment_method",
+     "type": "TEXT",
+     "key": "future",
+     "meaning": "future: M-Pesa now; bank or card later"
+    },
+    {
+     "name": "party_name",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "who we paid"
+    },
+    {
+     "name": "party_phone",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "their phone number, as shown"
+    },
+    {
+     "name": "rider_id",
+     "type": "TEXT",
+     "key": "FK?",
+     "meaning": "rider paid, for incentives"
+    },
+    {
+     "name": "order_id",
+     "type": "TEXT",
+     "key": "FK?",
+     "meaning": "order refunded, for refunds"
+    },
+    {
+     "name": "notes",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "anything worth knowing"
+    },
+    {
+     "name": "entered_by",
+     "type": "TEXT",
+     "key": "FK",
+     "meaning": "user who recorded it"
+    },
+    {
+     "name": "week_start",
+     "type": "DATE",
+     "key": "auto",
+     "meaning": "Monday of that week"
+    },
+    {
+     "name": "is_voided",
+     "type": "BOOLEAN",
+     "key": "",
+     "meaning": "yes = entered by mistake; hidden, not deleted"
+    }
+   ]
+  },
+  {
+   "id": "order_payments",
+   "name": "order_payments",
+   "group": "money",
+   "desc": "Which M-Pesa payment paid which order",
+   "cols": [
+    {
+     "name": "order_id",
+     "type": "TEXT",
+     "key": "PK/FK",
+     "meaning": "which order"
+    },
+    {
+     "name": "money_in_id",
+     "type": "TEXT",
+     "key": "PK/FK",
+     "meaning": "which payment"
+    },
+    {
+     "name": "amount_used",
+     "type": "NUMERIC",
+     "key": "",
+     "meaning": "part of that payment used for this order"
+    },
+    {
+     "name": "currency",
+     "type": "TEXT",
+     "key": "future",
+     "meaning": "future: currency code; KES for now"
+    }
+   ]
+  },
+  {
+   "id": "budget_changes",
+   "name": "budget_changes",
+   "group": "money",
+   "desc": "Weeks where the plan differs from usual (1 per week + category)",
+   "cols": [
+    {
+     "name": "change_id",
+     "type": "TEXT",
+     "key": "PK",
+     "meaning": "e.g. CHG-01"
+    },
+    {
+     "name": "week_start",
+     "type": "DATE",
+     "key": "",
+     "meaning": "week being changed"
+    },
+    {
+     "name": "category_id",
+     "type": "TEXT",
+     "key": "FK",
+     "meaning": "which budget row; only 1 per week + category"
+    },
+    {
+     "name": "amount",
+     "type": "NUMERIC",
+     "key": "",
+     "meaning": "plan for that week instead (KES)"
+    },
+    {
+     "name": "currency",
+     "type": "TEXT",
+     "key": "future",
+     "meaning": "future: currency code; KES for now"
+    },
+    {
+     "name": "reason",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "why it differs, e.g. Kisii visit"
+    },
+    {
+     "name": "entered_by",
+     "type": "TEXT",
+     "key": "FK",
+     "meaning": "admin who set it"
+    }
+   ]
+  },
+  {
+   "id": "users",
+   "name": "users",
+   "group": "admin",
+   "desc": "People who sign in, and their role",
+   "cols": [
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "key": "PK",
+     "meaning": "e.g. USR-01"
+    },
+    {
+     "name": "name",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "person's name"
+    },
+    {
+     "name": "login",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "email or phone used to sign in"
+    },
+    {
+     "name": "role",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "admin, operations (enters orders, stock), driver (own view), viewer"
+    },
+    {
+     "name": "rider_id",
+     "type": "TEXT",
+     "key": "FK?",
+     "meaning": "drivers only: which rider they are"
+    },
+    {
+     "name": "is_active",
+     "type": "BOOLEAN",
+     "key": "",
+     "meaning": "no = can no longer sign in"
+    }
+   ]
+  },
+  {
+   "id": "change_log",
+   "name": "change_log",
+   "group": "admin",
+   "desc": "Every correction an admin makes",
+   "cols": [
+    {
+     "name": "change_log_id",
+     "type": "TEXT",
+     "key": "PK",
+     "meaning": "e.g. LOG-0001"
+    },
+    {
+     "name": "changed_at",
+     "type": "TIMESTAMP",
+     "key": "",
+     "meaning": "date and time of the fix"
+    },
+    {
+     "name": "user_id",
+     "type": "TEXT",
+     "key": "FK",
+     "meaning": "which admin made the fix"
+    },
+    {
+     "name": "table_name",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "e.g. farmers"
+    },
+    {
+     "name": "record_id",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "e.g. FRM-004"
+    },
+    {
+     "name": "column_name",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "e.g. phone"
+    },
+    {
+     "name": "old_value",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "before the fix"
+    },
+    {
+     "name": "new_value",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "after the fix"
+    },
+    {
+     "name": "reason",
+     "type": "TEXT",
+     "key": "",
+     "meaning": "why; required"
+    }
+   ]
+  }
+ ],
+ "links": [
+  {
+   "from": "farmers",
+   "to": "orders",
+   "via": "farmer_id",
+   "from_end": "one",
+   "to_end": "many",
+   "text": "1 farmer places many orders"
+  },
+  {
+   "from": "riders",
+   "to": "orders",
+   "via": "rider_id",
+   "from_end": "one",
+   "to_end": "many",
+   "text": "1 rider handles many orders"
+  },
+  {
+   "from": "orders",
+   "to": "order_lines",
+   "via": "order_id",
+   "from_end": "one",
+   "to_end": "one_many",
+   "text": "1 order has 1 or more lines"
+  },
+  {
+   "from": "goods",
+   "to": "order_lines",
+   "via": "good_id",
+   "from_end": "one",
+   "to_end": "many",
+   "text": "1 good appears on many lines"
+  },
+  {
+   "from": "goods",
+   "to": "good_prices",
+   "via": "good_id",
+   "from_end": "one",
+   "to_end": "one_many",
+   "text": "1 good has 1 or more dated prices"
+  },
+  {
+   "from": "goods",
+   "to": "stock_log",
+   "via": "good_id",
+   "from_end": "one",
+   "to_end": "many",
+   "text": "1 good has many log entries"
+  },
+  {
+   "from": "deliveries",
+   "to": "delivery_lines",
+   "via": "delivery_id",
+   "from_end": "one",
+   "to_end": "many",
+   "text": "1 delivery hands over many goods"
+  },
+  {
+   "from": "goods",
+   "to": "delivery_lines",
+   "via": "good_id",
+   "from_end": "one",
+   "to_end": "many",
+   "text": "1 good appears on many delivery lines"
+  },
+  {
+   "from": "money_out",
+   "to": "stock_log",
+   "via": "money_out_id",
+   "from_end": "zero_one",
+   "to_end": "many",
+   "text": "1 payment buys many stock entries"
+  },
+  {
+   "from": "riders",
+   "to": "money_out",
+   "via": "rider_id",
+   "from_end": "zero_one",
+   "to_end": "many",
+   "text": "1 rider receives many incentive payments"
+  },
+  {
+   "from": "orders",
+   "to": "money_out",
+   "via": "order_id",
+   "from_end": "zero_one",
+   "to_end": "many",
+   "text": "1 order can have a refund"
+  },
+  {
+   "from": "users",
+   "to": "stock_log",
+   "via": "bought_by",
+   "from_end": "zero_one",
+   "to_end": "many",
+   "text": "1 user buys many stock entries"
+  },
+  {
+   "from": "orders",
+   "to": "deliveries",
+   "via": "order_id",
+   "from_end": "one",
+   "to_end": "many",
+   "text": "1 order has 1 or more delivery attempts"
+  },
+  {
+   "from": "riders",
+   "to": "deliveries",
+   "via": "rider_id",
+   "from_end": "one",
+   "to_end": "many",
+   "text": "1 rider makes many deliveries"
+  },
+  {
+   "from": "orders",
+   "to": "order_payments",
+   "via": "order_id",
+   "from_end": "one",
+   "to_end": "one_many",
+   "text": "1 order is paid by 1 or more payments"
+  },
+  {
+   "from": "money_in",
+   "to": "order_payments",
+   "via": "money_in_id",
+   "from_end": "one",
+   "to_end": "many",
+   "text": "1 payment can cover several orders"
+  },
+  {
+   "from": "users",
+   "to": "orders",
+   "via": "entered_by",
+   "from_end": "one",
+   "to_end": "many",
+   "text": "1 user enters many orders"
+  },
+  {
+   "from": "categories",
+   "to": "money_in",
+   "via": "category_id",
+   "from_end": "one",
+   "to_end": "many",
+   "text": "1 category groups many money-in records"
+  },
+  {
+   "from": "categories",
+   "to": "money_out",
+   "via": "category_id",
+   "from_end": "one",
+   "to_end": "many",
+   "text": "1 category groups many money-out records"
+  },
+  {
+   "from": "categories",
+   "to": "budget_changes",
+   "via": "category_id",
+   "from_end": "one",
+   "to_end": "many",
+   "text": "1 category can have many weekly changes"
+  },
+  {
+   "from": "users",
+   "to": "change_log",
+   "via": "user_id",
+   "from_end": "one",
+   "to_end": "many",
+   "text": "1 admin makes many corrections"
+  },
+  {
+   "from": "riders",
+   "to": "users",
+   "via": "rider_id",
+   "from_end": "zero_one",
+   "to_end": "zero_one",
+   "text": "a driver login belongs to 1 rider"
+  }
+ ],
+ "views": [
+  {
+   "id": "weeks",
+   "name": "weeks",
+   "desc": "Every Monday of the pilot",
+   "pages": "used by other views",
+   "reads": [
+    "budget_settings",
+    "money_in"
+   ],
+   "cols": [
+    {
+     "name": "week_start",
+     "from": "each Monday from the first record"
+    },
+    {
+     "name": "week_no",
+     "from": "1, 2, 3… from budget start_date"
+    },
+    {
+     "name": "in_plan",
+     "from": "yes if inside the budget weeks"
+    }
+   ]
+  },
+  {
+   "id": "current_prices",
+   "name": "current_prices",
+   "desc": "Each good's price today",
+   "pages": "Stock",
+   "reads": [
+    "goods",
+    "good_prices"
+   ],
+   "cols": [
+    {
+     "name": "good",
+     "from": "goods name + size"
+    },
+    {
+     "name": "sell_price",
+     "from": "latest good_prices row on or before today"
+    },
+    {
+     "name": "buy_price",
+     "from": "same row"
+    },
+    {
+     "name": "since",
+     "from": "its effective_from date"
+    }
+   ]
+  },
+  {
+   "id": "order_totals",
+   "name": "order_totals",
+   "desc": "One row per order, with money worked out",
+   "pages": "Overview, Orders and sales",
+   "reads": [
+    "orders",
+    "order_lines",
+    "farmers",
+    "riders",
+    "order_payments",
+    "money_out",
+    "order_fulfilment"
+   ],
+   "cols": [
+    {
+     "name": "order_id",
+     "from": "orders"
+    },
+    {
+     "name": "order_date",
+     "from": "orders"
+    },
+    {
+     "name": "farmer_name",
+     "from": "farmers"
+    },
+    {
+     "name": "rider_name",
+     "from": "riders"
+    },
+    {
+     "name": "status",
+     "from": "open / part-delivered / delivered / cancelled, from order_fulfilment"
+    },
+    {
+     "name": "delivered_on",
+     "from": "last delivery delivered_at"
+    },
+    {
+     "name": "items",
+     "from": "sum of quantity"
+    },
+    {
+     "name": "order_value",
+     "from": "orders.order_value (saved, locked)"
+    },
+    {
+     "name": "lines_total",
+     "from": "sum of quantity × unit_price (cross-check)"
+    },
+    {
+     "name": "margin",
+     "from": "sum of quantity × (unit_price − unit_cost)"
+    },
+    {
+     "name": "amount_paid",
+     "from": "sum of order_payments amount_used"
+    },
+    {
+     "name": "refunded",
+     "from": "money_out refunds for this order"
+    },
+    {
+     "name": "balance",
+     "from": "order_value − amount_paid + refunded"
+    },
+    {
+     "name": "payment_status",
+     "from": "part-paid if balance > 0, paid if 0, overpaid if < 0"
+    }
+   ]
+  },
+  {
+   "id": "order_fulfilment",
+   "name": "order_fulfilment",
+   "desc": "One row per order line: ordered vs delivered",
+   "pages": "Orders and sales",
+   "reads": [
+    "order_lines",
+    "deliveries",
+    "delivery_lines",
+    "goods"
+   ],
+   "cols": [
+    {
+     "name": "order_id",
+     "from": "order_lines"
+    },
+    {
+     "name": "good",
+     "from": "goods"
+    },
+    {
+     "name": "ordered",
+     "from": "order_lines quantity"
+    },
+    {
+     "name": "delivered",
+     "from": "sum of delivery_lines quantity (returns subtract)"
+    },
+    {
+     "name": "outstanding",
+     "from": "ordered − delivered"
+    },
+    {
+     "name": "value_outstanding",
+     "from": "outstanding × unit_price (deliver later or refund)"
+    }
+   ]
+  },
+  {
+   "id": "stock_on_hand",
+   "name": "stock_on_hand",
+   "desc": "One row per good",
+   "pages": "Overview, Stock",
+   "reads": [
+    "goods",
+    "stock_log",
+    "delivery_lines",
+    "order_fulfilment"
+   ],
+   "cols": [
+    {
+     "name": "good",
+     "from": "goods name + size"
+    },
+    {
+     "name": "stock_in",
+     "from": "sum of stock_log quantity"
+    },
+    {
+     "name": "next_expiry",
+     "from": "earliest expiry_date still in stock"
+    },
+    {
+     "name": "delivered",
+     "from": "sum of delivery_lines quantity (returns add back)"
+    },
+    {
+     "name": "on_order",
+     "from": "outstanding from order_fulfilment"
+    },
+    {
+     "name": "on_hand",
+     "from": "stock_in − delivered"
+    },
+    {
+     "name": "available",
+     "from": "on_hand − on_order"
+    },
+    {
+     "name": "status",
+     "from": "OK / Low / Not stocked"
+    }
+   ]
+  },
+  {
+   "id": "category_average",
+   "name": "category_average",
+   "desc": "Average per week for each category",
+   "pages": "used by other views",
+   "reads": [
+    "categories",
+    "budget_settings",
+    "money_in",
+    "money_out"
+   ],
+   "cols": [
+    {
+     "name": "category_id",
+     "from": "categories"
+    },
+    {
+     "name": "total",
+     "from": "money in/out between avg_from and avg_to"
+    },
+    {
+     "name": "weeks_counted",
+     "from": "weeks between avg_from and avg_to"
+    },
+    {
+     "name": "avg_per_week",
+     "from": "total ÷ weeks_counted"
+    }
+   ]
+  },
+  {
+   "id": "categories_live",
+   "name": "categories_live",
+   "desc": "Each category's weekly amount",
+   "pages": "used by other views",
+   "reads": [
+    "categories",
+    "category_average"
+   ],
+   "cols": [
+    {
+     "name": "category_id",
+     "from": "categories"
+    },
+    {
+     "name": "name",
+     "from": "categories"
+    },
+    {
+     "name": "flow",
+     "from": "categories"
+    },
+    {
+     "name": "weekly_amount",
+     "from": "fixed amount, or avg_per_week"
+    },
+    {
+     "name": "repeat_weeks",
+     "from": "categories"
+    },
+    {
+     "name": "start_week",
+     "from": "categories"
+    }
+   ]
+  },
+  {
+   "id": "weekly_plan",
+   "name": "weekly_plan",
+   "desc": "Plan per category per week",
+   "pages": "Budget and top-up",
+   "reads": [
+    "weeks",
+    "categories_live",
+    "budget_changes"
+   ],
+   "cols": [
+    {
+     "name": "week_start",
+     "from": "weeks"
+    },
+    {
+     "name": "week_no",
+     "from": "weeks"
+    },
+    {
+     "name": "category",
+     "from": "categories_live"
+    },
+    {
+     "name": "planned",
+     "from": "budget change if any, else weekly_amount on its weeks, else 0"
+    }
+   ]
+  },
+  {
+   "id": "weekly_actual",
+   "name": "weekly_actual",
+   "desc": "What really happened per week",
+   "pages": "Money in and out",
+   "reads": [
+    "weeks",
+    "money_in",
+    "money_out",
+    "categories"
+   ],
+   "cols": [
+    {
+     "name": "week_start",
+     "from": "weeks"
+    },
+    {
+     "name": "category",
+     "from": "categories"
+    },
+    {
+     "name": "actual",
+     "from": "sum of money_in / money_out"
+    }
+   ]
+  },
+  {
+   "id": "variance",
+   "name": "variance",
+   "desc": "Plan vs actual",
+   "pages": "Budget and top-up",
+   "reads": [
+    "weekly_plan",
+    "weekly_actual"
+   ],
+   "cols": [
+    {
+     "name": "week_start",
+     "from": "weekly_plan"
+    },
+    {
+     "name": "category",
+     "from": "weekly_plan"
+    },
+    {
+     "name": "planned",
+     "from": "weekly_plan"
+    },
+    {
+     "name": "actual",
+     "from": "weekly_actual"
+    },
+    {
+     "name": "variance",
+     "from": "actual − planned"
+    },
+    {
+     "name": "still_to_come",
+     "from": "planned − actual, if more than 0"
+    }
+   ]
+  },
+  {
+   "id": "cash_balance",
+   "name": "cash_balance",
+   "desc": "Cash per week",
+   "pages": "Overview, Money in and out",
+   "reads": [
+    "weeks",
+    "weekly_actual",
+    "weekly_plan"
+   ],
+   "cols": [
+    {
+     "name": "week_start",
+     "from": "weeks"
+    },
+    {
+     "name": "opening_cash",
+     "from": "all in − all out before the week"
+    },
+    {
+     "name": "money_in",
+     "from": "weekly_actual (plan for future weeks)"
+    },
+    {
+     "name": "money_out",
+     "from": "weekly_actual (plan for future weeks)"
+    },
+    {
+     "name": "closing_cash",
+     "from": "opening + in − out"
+    }
+   ]
+  },
+  {
+   "id": "top_up",
+   "name": "top_up",
+   "desc": "Top-up needed",
+   "pages": "Overview, Budget and top-up",
+   "reads": [
+    "cash_balance",
+    "variance"
+   ],
+   "cols": [
+    {
+     "name": "week_start",
+     "from": "cash_balance"
+    },
+    {
+     "name": "expected_closing",
+     "from": "cash now + still to come in − still to come out"
+    },
+    {
+     "name": "top_up_needed",
+     "from": "0, or the shortfall if closing is below 0"
+    }
+   ]
+  },
+  {
+   "id": "rider_incentives",
+   "name": "rider_incentives",
+   "desc": "One row per rider",
+   "pages": "Riders + driver app",
+   "reads": [
+    "riders",
+    "orders",
+    "deliveries",
+    "order_totals",
+    "money_out"
+   ],
+   "cols": [
+    {
+     "name": "rider_name",
+     "from": "riders"
+    },
+    {
+     "name": "orders",
+     "from": "count of orders"
+    },
+    {
+     "name": "delivered",
+     "from": "deliveries by this rider with outcome delivered or part-delivered"
+    },
+    {
+     "name": "sales",
+     "from": "sum of order_value"
+    },
+    {
+     "name": "incentive_earned",
+     "from": "100 × (delivered ÷ 10, rounded down)"
+    },
+    {
+     "name": "incentive_paid",
+     "from": "money_out with this rider_id, category Rider incentive"
+    },
+    {
+     "name": "to_next_100",
+     "from": "orders left to next KES 100"
+    }
+   ]
+  },
+  {
+   "id": "data_checks",
+   "name": "data_checks",
+   "desc": "Records to fix",
+   "pages": "Overview, Data checks",
+   "reads": [
+    "order_totals",
+    "order_fulfilment",
+    "money_in",
+    "order_payments",
+    "stock_on_hand"
+   ],
+   "cols": [
+    {
+     "name": "check",
+     "from": "e.g. balance owed, overpaid (refund due), items outstanding, stock expiring soon"
+    },
+    {
+     "name": "table_name",
+     "from": "where the problem is"
+    },
+    {
+     "name": "record_id",
+     "from": "which row"
+    },
+    {
+     "name": "detail",
+     "from": "what is wrong"
+    },
+    {
+     "name": "amount",
+     "from": "money involved, if any"
+    }
+   ]
+  }
+ ],
+ "notes": [
+  {
+   "title": "How to read this",
+   "body": "Tables are typed in by an admin. Views are worked out by the database and never typed. The dashboard reads the views.\nEvery list and record has its own ID (e.g. FRM-001, ORD-029). Links use those IDs, never names or phone numbers, because names and numbers can be wrong."
+  },
+  {
+   "title": "No order without payment",
+   "body": "Every order must have at least one M-Pesa payment when it is entered. It can be part or full payment, but never 0. M-Pesa only, no cash.\nInstallments: later payments are linked to the same order. The order shows part-paid until the balance is 0, then paid. A part-paid order can still be delivered; the balance is paid later by M-Pesa, and Data checks lists who still owes.\nOne code can also pay several orders, but a code's money can never be used twice.\nThe order, its lines and its first payment save together, or nothing saves.\nOld orders from before this rule are migrated as they are and flagged on Data checks."
+  },
+  {
+   "title": "Prices and order value",
+   "body": "Prices live in good_prices, each with an effective_from date. A price change is a new row from today onwards; old rows are never edited.\nWhen an order is saved, each line copies the price for the order date (unit_price, unit_cost), and the order saves its total (order_value). These are frozen, so later price changes never alter past orders.\nThe order_totals view re-adds the lines as a cross-check; Data checks flags any order where the saved value and the lines disagree."
+  },
+  {
+   "title": "Money and dates",
+   "body": "All money is in Kenyan shillings (KES). All dates are real dates (dd/mm/yyyy), never text.\nweek_start is filled in automatically: the Monday of the record's week."
+  },
+  {
+   "title": "Mistakes and corrections",
+   "body": "Nothing is deleted. A wrong row is voided (is_voided = yes): it is hidden from totals but kept.\nEvery correction is written to change_log with the old value, new value, who made it and why. A reason is required."
+  },
+  {
+   "title": "Roles",
+   "body": "Admin: sees every page and is the only role that can edit or void records, or change categories and budget settings. Can also enter orders, deliveries and stock.\nOperations manager: enters orders, deliveries and stock purchases (usually the one who buys stock). Cannot edit or void; an admin corrects.\nDriver: read only. Sees their own orders, deliveries and incentive in the driver app. Cannot enter orders.\nViewer: sees every page, read only (team, seniors, Songa).\nOnly the operations manager and admin accounts can create orders."
+  },
+  {
+   "title": "Budget rules",
+   "body": "budget_settings holds the plan dates and the weeks used for averages.\nEach category sets its own weekly plan: average (worked out), fixed (typed) or none (not budgeted).\nbudget_changes overrides one category in one week, e.g. Kisii field visit 31,300 in week 1. Only one change per week + category."
+  },
+  {
+   "title": "Deliveries, partial deliveries and returns",
+   "body": "A delivery is one trip. delivery_lines records exactly which goods and how many were handed over, so an order can be part-delivered when some items are missing.\nWhat is still owed per order line = ordered − all delivery_lines for it (the order_fulfilment view). It is either delivered on a later trip or refunded.\nReturns are a delivery line with a negative quantity, so every trip counts, not just the latest one. Stock goes back up by itself.\nIncentives count only trips with outcome delivered or part-delivered."
+  },
+  {
+   "title": "Refunds, incentives and stock purchases",
+   "body": "Refunds (overpayments or items we could not deliver) are money_out rows in the Refund category, with the order_id filled in. The order's balance accounts for them.\nRider incentives are money_out rows with the rider_id filled in, so payments are tied to the rider, not a typed name.\nStock purchases in stock_log link to the money_out payment that paid for them (money_out_id), record who bought them (bought_by: usually the operations manager, else admin) and the batch expiry_date."
+  },
+  {
+   "title": "Later, not now",
+   "body": "The weeks view starts from the first money_in date for now. Going forward it should start from the earliest date across orders and money.\nCategories have no retire/void flag; left as is for now (small issue)."
+  },
+  {
+   "title": "Future columns (not used in the PoC)",
+   "body": "Some columns are marked future. They exist so the database won't need restructuring when Everylink grows, but they stay empty during the PoC.\ncurrency: on every table with money (good_prices, categories, orders, order_lines, order_payments, budget_changes, money_in, money_out). KES for now.\npayment_method: on money_in and money_out. M-Pesa now; bank or card later.\ndelivery_point, address, gps_location: on deliveries, for lockers, home delivery and maps.\ncounty, language: on farmers, for other regions and messages in English or Kiswahili.\nbarcode: on goods, for scanning at lockers or shops."
+  }
+ ],
+ "positions": {
+  "tables": {
+   "budget_changes": {
+    "col": 1,
+    "h": 240,
+    "x": 757,
+    "y": 1592
+   },
+   "budget_settings": {
+    "col": 0,
+    "h": 195,
+    "x": 30,
+    "y": 953
+   },
+   "categories": {
+    "col": 0,
+    "h": 263,
+    "x": 30,
+    "y": 677
+   },
+   "change_log": {
+    "col": 2,
+    "h": 286,
+    "x": 1426,
+    "y": 1142
+   },
+   "deliveries": {
+    "col": 1,
+    "h": 377,
+    "x": 710,
+    "y": 674
+   },
+   "delivery_lines": {
+    "col": 1,
+    "h": 149,
+    "x": 758,
+    "y": 2135
+   },
+   "farmers": {
+    "col": 0,
+    "h": 218,
+    "x": 19,
+    "y": 0
+   },
+   "good_prices": {
+    "col": 1,
+    "h": 240,
+    "x": 775,
+    "y": 0
+   },
+   "goods": {
+    "col": 0,
+    "h": 195,
+    "x": 30,
+    "y": 469
+   },
+   "money_in": {
+    "col": 2,
+    "h": 377,
+    "x": 1390,
+    "y": 261
+   },
+   "money_out": {
+    "col": 2,
+    "h": 423,
+    "x": 1364,
+    "y": 637
+   },
+   "order_lines": {
+    "col": 2,
+    "h": 218,
+    "x": 1390,
+    "y": 30
+   },
+   "order_payments": {
+    "col": 1,
+    "h": 172,
+    "x": 755,
+    "y": 1412
+   },
+   "orders": {
+    "col": 1,
+    "h": 377,
+    "x": 710,
+    "y": 284
+   },
+   "riders": {
+    "col": 0,
+    "h": 195,
+    "x": 30,
+    "y": 238
+   },
+   "stock_log": {
+    "col": 1,
+    "h": 309,
+    "x": 717,
+    "y": 1071
+   },
+   "users": {
+    "col": 1,
+    "h": 218,
+    "x": 698,
+    "y": 1865
+   }
+  },
+  "views": {
+   "cash_balance": {
+    "col": 4,
+    "h": 268,
+    "x": 1950,
+    "y": 357
+   },
+   "categories_live": {
+    "col": 2,
+    "h": 291,
+    "x": 990,
+    "y": 911
+   },
+   "category_average": {
+    "col": 1,
+    "h": 245,
+    "x": 510,
+    "y": 896
+   },
+   "current_prices": {
+    "col": 1,
+    "h": 245,
+    "x": 510,
+    "y": 288
+   },
+   "data_checks": {
+    "col": 3,
+    "h": 268,
+    "x": 1470,
+    "y": 661
+   },
+   "order_fulfilment": {
+    "col": 1,
+    "h": 291,
+    "x": 510,
+    "y": 569
+   },
+   "order_totals": {
+    "col": 2,
+    "h": 473,
+    "x": 889,
+    "y": 16
+   },
+   "rider_incentives": {
+    "col": 3,
+    "h": 314,
+    "x": 1470,
+    "y": 311
+   },
+   "stock_on_hand": {
+    "col": 2,
+    "h": 336,
+    "x": 990,
+    "y": 539
+   },
+   "t:budget_changes": {
+    "col": 0,
+    "h": 52,
+    "x": 30,
+    "y": 1262
+   },
+   "t:budget_settings": {
+    "col": 0,
+    "h": 52,
+    "x": 30,
+    "y": 470
+   },
+   "t:categories": {
+    "col": 0,
+    "h": 52,
+    "x": 30,
+    "y": 382
+   },
+   "t:deliveries": {
+    "col": 0,
+    "h": 52,
+    "x": 30,
+    "y": 734
+   },
+   "t:delivery_lines": {
+    "col": 0,
+    "h": 52,
+    "x": 30,
+    "y": 822
+   },
+   "t:farmers": {
+    "col": 0,
+    "h": 52,
+    "x": 30,
+    "y": 30
+   },
+   "t:good_prices": {
+    "col": 0,
+    "h": 52,
+    "x": 30,
+    "y": 294
+   },
+   "t:goods": {
+    "col": 0,
+    "h": 52,
+    "x": 30,
+    "y": 206
+   },
+   "t:money_in": {
+    "col": 0,
+    "h": 52,
+    "x": 30,
+    "y": 998
+   },
+   "t:money_out": {
+    "col": 0,
+    "h": 52,
+    "x": 30,
+    "y": 1086
+   },
+   "t:order_lines": {
+    "col": 0,
+    "h": 52,
+    "x": 30,
+    "y": 646
+   },
+   "t:order_payments": {
+    "col": 0,
+    "h": 52,
+    "x": 30,
+    "y": 1174
+   },
+   "t:orders": {
+    "col": 0,
+    "h": 52,
+    "x": 30,
+    "y": 558
+   },
+   "t:riders": {
+    "col": 0,
+    "h": 52,
+    "x": 30,
+    "y": 118
+   },
+   "t:stock_log": {
+    "col": 0,
+    "h": 52,
+    "x": 30,
+    "y": 910
+   },
+   "top_up": {
+    "col": 5,
+    "h": 222,
+    "x": 2430,
+    "y": 30
+   },
+   "variance": {
+    "col": 4,
+    "h": 291,
+    "x": 1950,
+    "y": 30
+   },
+   "weekly_actual": {
+    "col": 2,
+    "h": 222,
+    "x": 990,
+    "y": 1238
+   },
+   "weekly_plan": {
+    "col": 3,
+    "h": 245,
+    "x": 1470,
+    "y": 30
+   },
+   "weeks": {
+    "col": 1,
+    "h": 222,
+    "x": 510,
+    "y": 30
+   }
+  }
+ },
+ "published": "2026-12-09T13:30:00.000Z",
+ "basedOn": "2026-12-09T13:30:00.000Z"
+}
